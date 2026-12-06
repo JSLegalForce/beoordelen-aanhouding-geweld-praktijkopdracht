@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Praktijkopdracht – Beoordelen aanhouding en geweldsaanwending – JS Legal Force</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --blauw: #1a2a5e; --blauw-mid: #243580; --blauw-licht: #2d4099; --zilver: #8a9ab5; --wit: #ffffff; --grijs-licht: #f2f4f8; --grijs-mid: #dde2ef; --tekst: #1a2a5e; --tekst-mid: #4a5578; --groen: #1a7a4a; --groen-licht: #e6f4ed; --shadow: 0 4px 24px rgba(26,42,94,0.10); --radius: 12px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: var(--grijs-licht); color: var(--tekst); min-height: 100vh; display: flex; flex-direction: column; }
+    .quiz-header { background: var(--blauw); }
+    .header-inner { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 16px 24px; }
+    .header-schild { width: 36px; height: 42px; flex-shrink: 0; }
+    .logo-tekst { font-weight: 700; font-size: 1.35rem; letter-spacing: 0.04em; color: var(--wit); }
+    .header-lijn { height: 3px; background: linear-gradient(90deg, transparent, var(--zilver), transparent); opacity: 0.4; }
+    .header-sub { text-align: center; padding: 10px 24px 18px; font-size: 0.78rem; color: rgba(255,255,255,0.55); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+    .wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; max-width: 740px; margin: 0 auto; width: 100%; }
+    .intro-card { background: var(--wit); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 32px; margin-bottom: 24px; width: 100%; border-top: 4px solid var(--blauw); }
+    .intro-titel { font-weight: 800; font-size: 1.15rem; color: var(--blauw); margin-bottom: 10px; }
+    .intro-tekst { font-size: 0.93rem; color: var(--tekst-mid); line-height: 1.7; margin-bottom: 14px; }
+    .intro-list { padding-left: 20px; margin-bottom: 14px; }
+    .intro-list li { font-size: 0.93rem; color: var(--tekst-mid); line-height: 1.8; }
+    .video-link { display: inline-flex; align-items: center; gap: 8px; background: var(--blauw); color: white; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s; }
+    .video-link:hover { background: var(--blauw-mid); }
+    .voortgang-wrapper { width: 100%; margin-bottom: 18px; }
+    .voortgang-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .voortgang-label { font-weight: 600; font-size: 0.85rem; color: var(--tekst-mid); }
+    .voortgang-track { height: 5px; background: var(--grijs-mid); border-radius: 99px; overflow: hidden; }
+    .voortgang-balk { height: 100%; background: linear-gradient(90deg, var(--blauw), var(--zilver)); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+    .vraag-card { background: var(--wit); border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px 36px; border-top: 4px solid var(--blauw); width: 100%; margin-bottom: 16px; }
+    .vraag-nummer { display: inline-block; background: var(--blauw); color: var(--zilver); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 4px; margin-bottom: 14px; }
+    .vraag-tekst { font-family: 'Source Serif 4', serif; font-size: 1.05rem; line-height: 1.7; color: var(--tekst); margin-bottom: 20px; }
+    .antwoord-input { width: 100%; min-height: 120px; padding: 14px 16px; border: 2px solid var(--grijs-mid); border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 0.95rem; color: var(--tekst); background: var(--wit); resize: vertical; outline: none; transition: border-color 0.2s; line-height: 1.6; }
+    .antwoord-input:focus { border-color: var(--blauw-licht); background: #f8f9ff; }
+    .antwoord-input::placeholder { color: var(--zilver); }
+    .antwoord-input:disabled { background: var(--grijs-licht); color: var(--tekst-mid); }
+    .modelantwoord { display: none; margin-top: 16px; background: var(--groen-licht); border-left: 4px solid var(--groen); border-radius: 8px; padding: 16px 18px; animation: fadeIn 0.3s ease; }
+    .modelantwoord.zichtbaar { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .modelantwoord-label { font-size: 0.75rem; font-weight: 700; color: var(--groen); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .modelantwoord-tekst { font-size: 0.92rem; color: #145c38; line-height: 1.75; }
+    .modelantwoord-tekst p { margin-bottom: 10px; }
+    .modelantwoord-tekst p:last-child { margin-bottom: 0; }
+    .knop-rij { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .knop-controleer { background: var(--blauw); color: var(--wit); border: none; border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 12px 24px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+    .knop-controleer:hover { background: var(--blauw-mid); }
+    .knop-controleer:active { transform: scale(0.98); }
+    .knop-controleer:disabled { background: var(--grijs-mid); color: var(--tekst-mid); cursor: default; }
+    .knop-vorige { background: transparent; color: var(--blauw); border: 2px solid var(--blauw); border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 11px 24px; cursor: pointer; transition: all 0.2s; display: none; }
+    .knop-vorige.zichtbaar { display: block; }
+    .knop-vorige:hover { background: var(--blauw); color: var(--wit); }
+    .knop-volgende { background: transparent; color: var(--blauw); border: 2px solid var(--blauw); border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 11px 24px; cursor: pointer; transition: all 0.2s; display: none; }
+    .knop-volgende.zichtbaar { display: block; }
+    .knop-volgende:hover { background: var(--blauw); color: var(--wit); }
+    .knop-afronden { background: var(--groen); color: var(--wit); border: none; border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 12px 24px; cursor: pointer; transition: background 0.2s; display: none; }
+    .knop-afronden.zichtbaar { display: block; }
+    .knop-afronden:hover { background: #155f39; }
+    .eind-card { background: var(--wit); border-radius: var(--radius); box-shadow: var(--shadow); padding: 48px 36px; border-top: 4px solid var(--groen); width: 100%; text-align: center; }
+    .eind-icoon { margin-bottom: 16px; }
+    .eind-titel { font-weight: 800; font-size: 1.8rem; color: var(--blauw); margin-bottom: 8px; }
+    .eind-tekst { font-size: 1rem; color: var(--tekst-mid); margin-bottom: 36px; line-height: 1.6; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .eind-knoppen { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .knop-opnieuw { background: transparent; color: var(--blauw); border: 2px solid var(--blauw); border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 13px 22px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+    .knop-opnieuw:hover { background: var(--blauw); color: var(--wit); }
+    .knop-sluiten { background: var(--blauw); color: var(--wit); border: none; border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 14px 22px; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+    .knop-sluiten:hover { background: var(--blauw-mid); }
+    .knop-overzicht { background: linear-gradient(135deg, #1a4a3e, #1a7a4a); color: var(--wit); border: none; border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 14px 22px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(26,122,74,0.3); }
+    .knop-overzicht:hover { transform: translateY(-2px); }
+    .overzicht-card { background: var(--wit); border-radius: var(--radius); box-shadow: var(--shadow); padding: 36px; border-top: 4px solid var(--blauw); width: 100%; }
+    .overzicht-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .overzicht-titel { font-weight: 800; font-size: 1.5rem; color: var(--blauw); }
+    .overzicht-subtitle { font-size: 0.85rem; color: var(--tekst-mid); margin-top: 4px; }
+    .knop-terug { background: transparent; color: var(--blauw); border: 2px solid var(--blauw); border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem; padding: 10px 20px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+    .knop-terug:hover { background: var(--blauw); color: var(--wit); }
+    .overzicht-item { border: 1px solid var(--grijs-mid); border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+    .overzicht-item-header { background: var(--blauw); padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+    .overzicht-nr { background: rgba(255,255,255,0.15); color: var(--zilver); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; white-space: nowrap; }
+    .overzicht-vraag-tekst { font-family: 'Source Serif 4', serif; font-size: 0.9rem; color: rgba(255,255,255,0.9); line-height: 1.5; }
+    .overzicht-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .overzicht-kolom { padding: 18px 20px; }
+    .overzicht-kolom-jouw { border-right: 1px solid var(--grijs-mid); background: #fafbff; }
+    .overzicht-kolom-model { background: #f5fbf7; }
+    .overzicht-kolom-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .overzicht-kolom-jouw .overzicht-kolom-label { color: var(--blauw); }
+    .overzicht-kolom-model .overzicht-kolom-label { color: var(--groen); }
+    .overzicht-antwoord { font-size: 0.9rem; line-height: 1.65; color: var(--tekst); }
+    .overzicht-antwoord.leeg { color: var(--zilver); font-style: italic; }
+    .scherm { display: none; width: 100%; }
+    .scherm.actief { display: flex; flex-direction: column; align-items: center; }
+    .quiz-footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--tekst-mid); opacity: 0.6; }
+    @media (max-width: 560px) {
+      .vraag-card, .intro-card { padding: 22px 18px; }
+      .overzicht-body { grid-template-columns: 1fr; }
+      .overzicht-kolom-jouw { border-right: none; border-bottom: 1px solid var(--grijs-mid); }
+      .eind-knoppen { flex-direction: column; }
+    }
+    .deel-label { display: inline-block; background: var(--grijs-licht); color: var(--blauw-licht); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 4px; margin-bottom: 14px; margin-left: 6px; border: 1px solid var(--grijs-mid); }
+    .vraag-hint { font-size: 0.85rem; color: var(--tekst-mid); background: var(--grijs-licht); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; line-height: 1.6; }
+    .vraag-hint:empty { display: none; }
+    .video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; margin-top: 4px; }
+    .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .tijd-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--blauw); color: var(--wit); font-weight: 700; font-size: 0.82rem; padding: 6px 12px; border-radius: 6px; margin-bottom: 12px; }
+    .knop-video { background: transparent; color: var(--blauw-licht); border: 1px dashed var(--zilver); border-radius: 8px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.85rem; padding: 8px 14px; cursor: pointer; margin-bottom: 14px; }
+    .knop-video:hover { background: var(--grijs-licht); }
+    .video-vraag { display: none; margin-bottom: 18px; }
+    .video-vraag.zichtbaar { display: block; }
+    .bespreek-box { margin-top: 14px; background: #fff8e6; border-left: 4px solid #c98a00; border-radius: 8px; padding: 12px 16px; font-size: 0.88rem; color: #6b4a00; line-height: 1.6; }
+    .overzicht-body-enkel { padding: 18px 20px; background: #fafbff; }
+    .overzicht-deel { font-weight: 800; color: var(--blauw); font-size: 1rem; margin: 26px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--grijs-mid); }
+    .overzicht-deel:first-child { margin-top: 0; }
+    .naam-input { width: 100%; padding: 12px 14px; border: 2px solid var(--grijs-mid); border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 0.95rem; color: var(--tekst); outline: none; margin-bottom: 14px; }
+    .naam-input:focus { border-color: var(--blauw-licht); }
+    .melding { font-size: 0.85rem; color: var(--groen); font-weight: 600; min-height: 1.2em; margin-top: 10px; text-align: center; }
+    @media print {
+      .quiz-header, .quiz-footer, .knop-terug, .overzicht-acties, .melding { display: none !important; }
+      body { background: #fff; }
+      .scherm { display: none !important; }
+      #scherm-overzicht { display: block !important; }
+      .overzicht-card { box-shadow: none; border-top: none; padding: 0; }
+      .overzicht-item { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="quiz-header">
+    <div class="header-inner">
+      <svg class="header-schild" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 0L36 8V22C36 32 28 39 18 42C8 39 0 32 0 22V8L18 0Z" fill="#8a9ab5" opacity="0.3"/>
+        <path d="M18 3L33 10V22C33 31 26 37.5 18 40C10 37.5 3 31 3 22V10L18 3Z" fill="#8a9ab5" opacity="0.5"/>
+        <text x="18" y="27" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="14" fill="white">JS</text>
+      </svg>
+      <span class="logo-tekst">Legal Force</span>
+    </div>
+    <div class="header-lijn"></div>
+    <p class="header-sub">Praktijkopdracht — Beoordelen aanhouding en geweldsaanwending</p>
+  </header>
+  <main class="wrapper">
+
+    <div id="scherm-intro" class="scherm actief">
+      <div class="intro-card">
+        <div class="intro-titel">Praktijkopdracht – Beoordelen aanhouding en geweldsaanwending</div>
+        <p class="intro-tekst">In de modules <strong>Aanhouden op heterdaad</strong>, <strong>Geweldsaanwending: wettelijk kader</strong> en <strong>Geweldsaanwending: eisen van vakmanschap</strong> heb je geleerd aan welke eisen een aanhouding en het gebruik van geweld moeten voldoen. In deze opdracht pas je die kennis toe op een echte situatie.</p>
+        <p class="intro-tekst">Je beoordeelt het optreden van de handhavers in drie stappen:</p>
+        <ul class="intro-list">
+          <li><strong>Deel A</strong> – de aanhouding op heterdaad en de toetsing daarna</li>
+          <li><strong>Deel B</strong> – de geweldsaanwending: het wettelijk kader</li>
+          <li><strong>Deel C</strong> – de geweldsaanwending: de eisen van vakmanschap</li>
+        </ul>
+        <p class="intro-tekst" style="font-weight:700;color:var(--blauw);">Instructie</p>
+        <ul class="intro-list">
+          <li>Bekijk het fragment van <strong>28:00 tot 33:00</strong>. De video start automatisch op 28:00 en stopt op 33:00.</li>
+          <li>Let goed op de aanleiding, de werkwijze en het optreden van de handhavers.</li>
+          <li>Loop daarna met <strong>Volgende</strong> en <strong>Vorige</strong> de vragen door en schrijf bij elke vraag je antwoord op. Onderbouw je antwoord steeds met wat je ziet én met de wet- en regelgeving. Zoek de wetsartikelen zelf op en noem ze in je antwoord.</li>
+          <li>Er zijn geen modelantwoorden: we bespreken de opdracht <strong>klassikaal</strong> na. Je antwoorden worden automatisch bewaard. Print ze aan het eind of sla ze op als PDF en neem ze mee naar de les.</li>
+        </ul>
+        <p class="intro-tekst">Tip: je kunt het fragment tijdens het beantwoorden van de vragen opnieuw bekijken.</p>
+        <span class="tijd-badge">&#9654; Fragment 28:00 – 33:00</span>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/NhJ7U8iQR3Q?start=1680&amp;end=1980&amp;rel=0" title="Praktijkopdracht Beoordelen aanhouding en geweldsaanwending" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <p class="intro-tekst" style="margin-top:14px;margin-bottom:6px;font-weight:600;">Je naam (voor de nabespreking)</p>
+        <input id="naam-input" class="naam-input" type="text" placeholder="Voornaam en achternaam" />
+      </div>
+      <button class="knop-controleer" style="width:100%;max-width:740px;" onclick="startOpdracht()">Start de opdracht &#8594;</button>
+    </div>
+
+    <div id="scherm-vraag" class="scherm">
+      <div class="voortgang-wrapper">
+        <div class="voortgang-header"><span id="voortgang-tekst" class="voortgang-label">Vraag 1</span></div>
+        <div class="voortgang-track"><div id="voortgang-balk" class="voortgang-balk"></div></div>
+      </div>
+      <div class="vraag-card">
+        <div><span id="vraag-nummer" class="vraag-nummer">Vraag 1</span><span id="deel-label" class="deel-label"></span></div>
+        <button class="knop-video" onclick="toggleVideo()" id="knop-video">&#9654; Fragment opnieuw bekijken (28:00 – 33:00)</button>
+        <div id="video-vraag" class="video-vraag"></div>
+        <p id="vraag-tekst" class="vraag-tekst"></p>
+        <div id="vraag-hint" class="vraag-hint"></div>
+        <textarea id="antwoord-input" class="antwoord-input" placeholder="Typ hier je antwoord en onderbouwing..."></textarea>
+        <div class="bespreek-box">Schrijf je antwoord en onderbouwing op. Er is geen modelantwoord: je antwoord bespreken we klassikaal na.</div>
+        <div class="knop-rij">
+          <button id="knop-vorige" class="knop-vorige" onclick="vorige()">&#8592; Vorige vraag</button>
+          <button id="knop-volgende" class="knop-controleer" onclick="volgende()">Volgende vraag &#8594;</button>
+          <button id="knop-afronden" class="knop-afronden" onclick="afronden()">Opdracht afronden &#10003;</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="scherm-einde" class="scherm">
+      <div class="eind-card">
+        <div class="eind-icoon"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1a7a4a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h2 class="eind-titel">Opdracht afgerond!</h2>
+        <p class="eind-tekst">Je hebt alle vragen doorlopen. Bekijk je antwoorden en sla ze op (printen of als PDF), of kopieer ze. Neem ze mee naar de klassikale nabespreking.</p>
+        <div class="eind-knoppen">
+          <button class="knop-opnieuw" onclick="naarVraag(0)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>Antwoorden aanpassen</button>
+          <button class="knop-overzicht" onclick="toonOverzicht()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>Bekijk mijn antwoorden</button>
+          <button class="knop-sluiten" onclick="window.close()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>Venster sluiten</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="scherm-overzicht" class="scherm">
+      <div class="overzicht-card">
+        <div class="overzicht-header">
+          <div><div class="overzicht-titel">Mijn antwoorden</div><div id="overzicht-sub" class="overzicht-subtitle">Praktijkopdracht Beoordelen aanhouding en geweldsaanwending</div></div>
+          <button class="knop-terug" onclick="toonEinde()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>Terug</button>
+        </div>
+        <div id="overzicht-inhoud"></div>
+        <div class="eind-knoppen overzicht-acties" style="margin-top:24px;">
+          <button class="knop-overzicht" onclick="window.print()">Printen / opslaan als PDF</button>
+          <button class="knop-opnieuw" onclick="kopieer()">Kopieer mijn antwoorden</button>
+          <button class="knop-opnieuw" onclick="herstart()">Alles wissen en opnieuw</button>
+        </div>
+        <div id="melding" class="melding"></div>
+      </div>
+    </div>
+
+  </main>
+  <footer class="quiz-footer">&copy; JS Legal Force — Praktijkopdracht Beoordelen aanhouding en geweldsaanwending</footer>
+
+  <script>
+    var VIDEO_SRC = 'https://www.youtube.com/embed/NhJ7U8iQR3Q?start=1680&end=1980&rel=0';
+    var OPSLAG = 'jslf-beoordelen-aanhouding-geweld-v1';
+
+    var vragen = [
+      // DEEL A — AANHOUDING OP HETERDAAD
+      { deel: "Deel A – Aanhouding op heterdaad",
+        vraag: "Wat is de aanleiding voor het optreden van de handhavers? Van welk strafbaar feit of welke strafbare feiten is sprake? Noem ook de wetsartikelen. Motiveer je antwoord.",
+        hint: "Kijk naar het begin van het fragment en naar wat er tijdens het optreden gebeurt. Vaak komen er strafbare feiten bij (bijvoorbeeld belediging of verzet)." },
+      { deel: "Deel A – Aanhouding op heterdaad",
+        vraag: "Is de boa bevoegd om voor deze strafbare feiten op te treden? Motiveer je antwoord.",
+        hint: "Denk aan het domein van de boa en de feiten waarvoor hij opsporingsbevoegdheid heeft." },
+      { deel: "Deel A – Aanhouding op heterdaad",
+        vraag: "Is de persoon een verdachte? Bestaat er een redelijk vermoeden van schuld aan een strafbaar feit? Motiveer je antwoord.",
+        hint: "Wanneer is iemand verdachte? Welke feiten en omstandigheden zie je?" },
+      { deel: "Deel A – Aanhouding op heterdaad",
+        vraag: "Is er sprake van ontdekking op heterdaad? Motiveer je antwoord.",
+        hint: "Wanneer is er sprake van heterdaad? Is het feit ontdekt terwijl het werd begaan, of direct daarna?" },
+      { deel: "Deel A – Aanhouding op heterdaad",
+        vraag: "Is de aanhouding op heterdaad rechtmatig? Was het proportioneel en noodzakelijk om de verdachte aan te houden, of had kunnen worden volstaan met een lichter middel, zoals een staandehouding? Motiveer je antwoord.",
+        hint: "Wie mag op heterdaad aanhouden, en wanneer is aanhouden echt nodig?" },
+      { deel: "Deel A – Aanhouding op heterdaad",
+        vraag: "Is de verdachte geïnformeerd over het strafbare feit waarvoor hij is aangehouden? Zo niet: wat moet de boa dan doen? Motiveer je antwoord.",
+        hint: "Wat moet je de verdachte bij of direct na de aanhouding vertellen, en wat leg je vast als dat niet lukt?" },
+      { deel: "Deel A – Na de aanhouding",
+        vraag: "Na de aanhouding wordt de verdachte voorgeleid. Stel dat jij degene bent die de aanhouding toetst: toets jij de aanhouding als rechtmatig? Motiveer je antwoord.",
+        hint: "Loop alle eisen langs die je bij de vorige vragen hebt besproken. Zijn er gebreken, en wat betekent dat voor de verdachte?" },
+      { deel: "Deel A – Na de aanhouding",
+        vraag: "Zou jij de verdachte ophouden voor onderzoek? Zo ja, voor welk strafbaar feit? Motiveer je antwoord.",
+        hint: "Is ophouden voor onderzoek voor deze feiten mogelijk? Welk doel zou het ophouden dienen, of kan de verdachte direct worden heengezonden?" },
+
+      // DEEL B — GEWELDSAANWENDING: WETTELIJK KADER
+      { deel: "Deel B – Geweldsaanwending: wettelijk kader",
+        vraag: "Welke vormen van geweld en/of geweldsmiddelen zie je in het fragment? Beschrijf ze zo concreet mogelijk. Motiveer je antwoord.",
+        hint: "Bijvoorbeeld vastpakken, fixeren, naar de grond brengen, klemmen, handboeien of het gebruik van een geweldsmiddel." },
+      { deel: "Deel B – Geweldsaanwending: wettelijk kader",
+        vraag: "Waren de boa's in de rechtmatige uitoefening van hun bediening, en waren zij bevoegd om geweld te gebruiken? Motiveer je antwoord.",
+        hint: "Waar haalt de boa zijn bevoegdheid tot het gebruik van geweld vandaan?" },
+      { deel: "Deel B – Geweldsaanwending: wettelijk kader",
+        vraag: "Rechtvaardigt het doel het toegepaste geweld, mede gelet op de risico's en gevaren die eraan verbonden zijn? Motiveer je antwoord.",
+        hint: "Wat wilden de boa's bereiken, en welke risico's waren er voor de verdachte, de boa's en de omstanders?" },
+      { deel: "Deel B – Geweldsaanwending: wettelijk kader",
+        vraag: "Is, indien mogelijk, vooraf een waarschuwing gegeven voor het gebruik van geweld? Motiveer je antwoord.",
+        hint: "Was waarschuwen in deze situatie mogelijk?" },
+      { deel: "Deel B – Geweldsaanwending: wettelijk kader",
+        vraag: "Was het geweld subsidiair? Was het toegepaste geweld het minst ingrijpende middel om het doel te bereiken? Motiveer je antwoord.",
+        hint: "Had het doel ook met een lichter middel bereikt kunnen worden?" },
+      { deel: "Deel B – Geweldsaanwending: wettelijk kader",
+        vraag: "Was het geweld proportioneel? Stond het geweld in redelijke verhouding tot het beoogde doel, en was het gematigd? Motiveer je antwoord.",
+        hint: "Kijk ook naar het moment waarop het geweld werd beëindigd." },
+      { deel: "Deel B – Geweldsaanwending: wettelijk kader",
+        vraag: "Moet deze geweldsaanwending worden gemeld? Zo ja: welke handelingen, bij wie, en wat moet je vastleggen? Motiveer je antwoord.",
+        hint: "Denk aan de meldplicht en de rapportage van geweld." },
+
+      // DEEL C — GEWELDSAANWENDING: EISEN VAN VAKMANSCHAP
+      { deel: "Deel C – Eisen van vakmanschap",
+        vraag: "Is er voldoende respectvol opgetreden? Motiveer je antwoord.",
+        hint: "Is de verdachte professioneel en menselijk benaderd?" },
+      { deel: "Deel C – Eisen van vakmanschap",
+        vraag: "Is er voldoende voorspelbaar en betrouwbaar opgetreden? Motiveer je antwoord.",
+        hint: "Was het voor de verdachte duidelijk wat er van hem verwacht werd, waarom hij werd aangehouden en wat er zou gebeuren als hij niet meewerkte?" },
+      { deel: "Deel C – Eisen van vakmanschap",
+        vraag: "Is er voldoende de-escalerend opgetreden? Motiveer je antwoord.",
+        hint: "Kijk naar communicatie, toon, houding en afstand." },
+      { deel: "Deel C – Eisen van vakmanschap",
+        vraag: "Is er voldoende zorgvuldig opgetreden? Motiveer je antwoord.",
+        hint: "Was het optreden goed overwogen en voorbereid? Denk aan samenwerking, positie en eigen veiligheid." },
+      { deel: "Deel C – Eisen van vakmanschap",
+        vraag: "Was het optreden moedig, maar niet overmoedig? Motiveer je antwoord.",
+        hint: "Waren er voldoende collega's, en werd er niet onnodig risico genomen?" },
+      { deel: "Conclusie",
+        vraag: "Voldoet de geweldsaanwending geheel of gedeeltelijk aan het wettelijk kader en de eisen van vakmanschap? Motiveer je antwoord.",
+        hint: "Zet je conclusies uit deel B en deel C naast elkaar. Waar voldoet het optreden wel aan, en waar niet?" },
+      { deel: "Conclusie",
+        vraag: "Maak jij van deze geweldsaanwending een geweldsmutatie of een geweldsregistratie op? Motiveer je antwoord.",
+        hint: "Wat is het verschil tussen een geweldsmutatie en een geweldsregistratie, en welke past bij het geweld dat je in het fragment zag?" }
+    ];
+
+    var huidig = 0;
+    var mijnAntwoorden = new Array(vragen.length).fill('');
+    var naam = '';
+
+    function bewaar() {
+      try { localStorage.setItem(OPSLAG, JSON.stringify({ naam: naam, antwoorden: mijnAntwoorden })); } catch (e) {}
+    }
+    function laadOpslag() {
+      try {
+        var d = JSON.parse(localStorage.getItem(OPSLAG) || 'null');
+        if (d && Array.isArray(d.antwoorden)) {
+          for (var i = 0; i < vragen.length; i++) { mijnAntwoorden[i] = d.antwoorden[i] || ''; }
+          naam = d.naam || '';
+        }
+      } catch (e) {}
+      document.getElementById('naam-input').value = naam;
+    }
+
+    function wissel(van, naar) {
+      document.getElementById(van).classList.remove('actief');
+      document.getElementById(naar).classList.add('actief');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startOpdracht() {
+      naam = document.getElementById('naam-input').value.trim();
+      bewaar();
+      document.getElementById('scherm-intro').innerHTML = document.getElementById('scherm-intro').innerHTML; // stopt de video in het intro
+      document.getElementById('scherm-intro').classList.remove('actief');
+      document.getElementById('scherm-vraag').classList.add('actief');
+      huidig = 0;
+      laadVraag(0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function naarVraag(i) {
+      ['scherm-einde', 'scherm-overzicht', 'scherm-intro'].forEach(function (s) { document.getElementById(s).classList.remove('actief'); });
+      document.getElementById('scherm-vraag').classList.add('actief');
+      huidig = i; laadVraag(i);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function sluitVideo() {
+      var v = document.getElementById('video-vraag');
+      v.classList.remove('zichtbaar'); v.innerHTML = '';
+      document.getElementById('knop-video').innerHTML = '&#9654; Fragment opnieuw bekijken (28:00 – 33:00)';
+    }
+    function toggleVideo() {
+      var v = document.getElementById('video-vraag');
+      if (v.classList.contains('zichtbaar')) { sluitVideo(); return; }
+      v.innerHTML = '<div class="video-wrap"><iframe src="' + VIDEO_SRC + '" title="Fragment" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
+      v.classList.add('zichtbaar');
+      document.getElementById('knop-video').innerHTML = '&#10005; Fragment verbergen';
+    }
+
+    function laadVraag(i) {
+      sluitVideo();
+      var v = vragen[i];
+      document.getElementById('vraag-tekst').textContent = v.vraag;
+      document.getElementById('vraag-hint').textContent = v.hint ? 'Tip: ' + v.hint : '';
+      document.getElementById('deel-label').textContent = v.deel;
+      document.getElementById('vraag-nummer').textContent = 'Vraag ' + (i + 1) + ' van ' + vragen.length;
+      document.getElementById('voortgang-tekst').textContent = v.deel + ' — vraag ' + (i + 1) + ' van ' + vragen.length;
+      document.getElementById('voortgang-balk').style.width = (((i + 1) / vragen.length) * 100) + '%';
+      document.getElementById('antwoord-input').value = mijnAntwoorden[i] || '';
+      document.getElementById('knop-vorige').classList.toggle('zichtbaar', i > 0);
+      var laatste = i === vragen.length - 1;
+      document.getElementById('knop-volgende').style.display = laatste ? 'none' : '';
+      document.getElementById('knop-afronden').classList.toggle('zichtbaar', laatste);
+    }
+
+    function opslaanHuidig() {
+      mijnAntwoorden[huidig] = document.getElementById('antwoord-input').value.trim();
+      bewaar();
+    }
+    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'antwoord-input') { opslaanHuidig(); } });
+
+    function vorige() { opslaanHuidig(); if (huidig > 0) { huidig--; laadVraag(huidig); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    function volgende() { opslaanHuidig(); if (huidig < vragen.length - 1) { huidig++; laadVraag(huidig); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    function afronden() { opslaanHuidig(); sluitVideo(); wissel('scherm-vraag', 'scherm-einde'); }
+
+    function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function toonOverzicht() {
+      var inhoud = document.getElementById('overzicht-inhoud');
+      var html = '', vorigDeel = '';
+      document.getElementById('overzicht-sub').textContent = (naam ? naam + ' — ' : '') + 'Praktijkopdracht Beoordelen aanhouding en geweldsaanwending — ' + new Date().toLocaleDateString('nl-NL');
+      vragen.forEach(function (v, i) {
+        if (v.deel !== vorigDeel) { html += '<div class="overzicht-deel">' + esc(v.deel) + '</div>'; vorigDeel = v.deel; }
+        var a = mijnAntwoorden[i] || '';
+        html += '<div class="overzicht-item"><div class="overzicht-item-header"><span class="overzicht-nr">Vraag ' + (i + 1) + '</span><span class="overzicht-vraag-tekst">' + esc(v.vraag) + '</span></div>' +
+          '<div class="overzicht-body-enkel"><div class="overzicht-antwoord' + (a ? '' : ' leeg') + '">' + (a ? esc(a).replace(/\n/g, '<br>') : 'Geen antwoord ingevuld') + '</div></div></div>';
+      });
+      inhoud.innerHTML = html;
+      document.getElementById('melding').textContent = '';
+      wissel('scherm-einde', 'scherm-overzicht');
+    }
+
+    function alsTekst() {
+      var t = 'Praktijkopdracht Beoordelen aanhouding en geweldsaanwending\n' + (naam ? 'Naam: ' + naam + '\n' : '') + 'Datum: ' + new Date().toLocaleDateString('nl-NL') + '\n';
+      var vorigDeel = '';
+      vragen.forEach(function (v, i) {
+        if (v.deel !== vorigDeel) { t += '\n=== ' + v.deel.toUpperCase() + ' ===\n'; vorigDeel = v.deel; }
+        t += '\nVraag ' + (i + 1) + ': ' + v.vraag + '\nAntwoord: ' + (mijnAntwoorden[i] || '(geen antwoord)') + '\n';
+      });
+      return t;
+    }
+    function kopieer() {
+      var t = alsTekst(), m = document.getElementById('melding');
+      function fallback() {
+        var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); m.textContent = 'Antwoorden gekopieerd. Plak ze in een document of e-mail.'; } catch (e) { m.textContent = 'Kopiëren lukt niet in deze browser. Gebruik Printen / opslaan als PDF.'; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { m.textContent = 'Antwoorden gekopieerd. Plak ze in een document of e-mail.'; }, fallback);
+      } else { fallback(); }
+    }
+
+    function toonEinde() { wissel('scherm-overzicht', 'scherm-einde'); }
+    function herstart() {
+      if (!confirm('Weet je zeker dat je al je antwoorden wilt wissen?')) { return; }
+      huidig = 0; mijnAntwoorden.fill(''); naam = '';
+      try { localStorage.removeItem(OPSLAG); } catch (e) {}
+      location.reload();
+    }
+
+    laadOpslag();
+  </script>
+</body>
+</html>
